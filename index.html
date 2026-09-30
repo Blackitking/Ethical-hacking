@@ -2,296 +2,1118 @@
 <html lang="ku" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KURD PASS</title>
+<meta name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+
+<title>XOSHNAW CITY 3D</title>
 
 <style>
 *{
-    box-sizing:border-box;
-    margin:0;
-    padding:0;
-    font-family:Arial,Tahoma,sans-serif;
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
 }
 
-body{
-    min-height:100vh;
-    background:linear-gradient(135deg,#07111f,#123b68);
-    color:#fff;
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:#111;
+  font-family:Arial,sans-serif;
+  touch-action:none;
 }
 
-.hidden{
-    display:none!important;
+#game{
+  width:100%;
+  height:100%;
+  display:block;
 }
 
-.container{
-    width:100%;
-    max-width:450px;
-    margin:auto;
-    padding:20px;
+#hud{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
 }
 
-.card{
-    background:rgba(255,255,255,.10);
-    border:1px solid rgba(255,255,255,.15);
-    backdrop-filter:blur(15px);
-    border-radius:24px;
-    padding:25px;
-    box-shadow:0 15px 40px rgba(0,0,0,.25);
+#logo{
+  position:absolute;
+  top:15px;
+  left:50%;
+  transform:translateX(-50%);
+  color:white;
+  font-size:18px;
+  font-weight:bold;
+  text-shadow:0 2px 8px #000;
 }
 
-.logo{
-    width:85px;
-    height:85px;
-    margin:20px auto;
-    border-radius:25px;
-    background:#fff;
-    color:#0b4f8a;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:42px;
-    box-shadow:0 10px 25px rgba(0,0,0,.2);
+#speed{
+  position:absolute;
+  top:55px;
+  left:50%;
+  transform:translateX(-50%);
+  color:white;
+  background:#0008;
+  padding:7px 14px;
+  border-radius:12px;
+  font-size:13px;
 }
 
-h1{
-    text-align:center;
-    margin-bottom:10px;
+/* joystick */
+
+#joystick{
+  position:absolute;
+  left:20px;
+  bottom:25px;
+
+  width:125px;
+  height:125px;
+
+  border-radius:50%;
+  background:#ffffff18;
+  border:2px solid #ffffff35;
+
+  pointer-events:auto;
 }
 
-.subtitle{
-    text-align:center;
-    color:#dbeafe;
-    margin-bottom:25px;
+#stick{
+  position:absolute;
+
+  width:52px;
+  height:52px;
+
+  left:35px;
+  top:35px;
+
+  border-radius:50%;
+
+  background:#ffffff55;
+  border:2px solid #ffffff55;
 }
 
-label{
-    display:block;
-    margin:12px 0 7px;
+/* buttons */
+
+.button{
+  position:absolute;
+
+  border:0;
+  border-radius:50%;
+
+  color:white;
+  font-weight:bold;
+
+  background:#0008;
+
+  pointer-events:auto;
+
+  box-shadow:0 4px 15px #0008;
 }
 
-input{
-    width:100%;
-    padding:14px;
-    border:none;
-    outline:none;
-    border-radius:14px;
-    background:#fff;
-    color:#111;
-    font-size:16px;
+#carButton{
+  width:75px;
+  height:75px;
+
+  right:25px;
+  bottom:35px;
 }
 
-button{
-    width:100%;
-    border:0;
-    padding:15px;
-    border-radius:15px;
-    margin-top:18px;
-    background:#1683e8;
-    color:white;
-    font-size:17px;
-    font-weight:bold;
-    cursor:pointer;
+#jumpButton{
+  width:60px;
+  height:60px;
+
+  right:115px;
+  bottom:65px;
 }
 
-button:hover{
-    opacity:.9;
-}
+#info{
+  position:absolute;
+  bottom:165px;
+  left:50%;
+  transform:translateX(-50%);
 
-.secondary{
-    background:rgba(255,255,255,.12);
-}
+  color:white;
+  background:#0009;
 
-.header{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    margin-bottom:20px;
-}
+  padding:8px 14px;
 
-.header-title{
-    font-size:23px;
-    font-weight:bold;
-}
+  border-radius:12px;
 
-.logout{
-    width:auto;
-    margin:0;
-    padding:9px 14px;
-    font-size:14px;
-    background:#dc3545;
-}
+  font-size:12px;
 
-.profile{
-    text-align:center;
-    padding:25px 10px;
-}
-
-.avatar{
-    width:85px;
-    height:85px;
-    border-radius:50%;
-    margin:auto;
-    background:#1683e8;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:35px;
-    border:4px solid rgba(255,255,255,.5);
-}
-
-.profile h2{
-    margin-top:12px;
-}
-
-.cards{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:14px;
-    margin-top:20px;
-}
-
-.menu-card{
-    padding:20px 12px;
-    border-radius:20px;
-    background:rgba(255,255,255,.10);
-    text-align:center;
-    cursor:pointer;
-    border:1px solid rgba(255,255,255,.12);
-}
-
-.menu-card .icon{
-    font-size:35px;
-    margin-bottom:10px;
-}
-
-.menu-card span{
-    display:block;
-    font-weight:bold;
-}
-
-.digital-card{
-    background:linear-gradient(135deg,#0d6efd,#123d7a);
-    border-radius:25px;
-    padding:22px;
-    margin-top:15px;
-    box-shadow:0 15px 30px rgba(0,0,0,.25);
-}
-
-.digital-top{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-}
-
-.digital-logo{
-    font-size:35px;
-}
-
-.digital-card h2{
-    margin:15px 0;
-}
-
-.info{
-    background:rgba(255,255,255,.10);
-    padding:12px;
-    border-radius:13px;
-    margin-top:8px;
-}
-
-.info small{
-    color:#dbeafe;
-}
-
-.info strong{
-    display:block;
-    margin-top:4px;
-}
-
-.qr{
-    width:130px;
-    height:130px;
-    background:white;
-    margin:20px auto 5px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    color:#111;
-    font-weight:bold;
-    font-size:13px;
-    text-align:center;
-}
-
-.back{
-    background:rgba(255,255,255,.12);
-}
-
-.notice{
-    background:rgba(255,193,7,.15);
-    border:1px solid rgba(255,193,7,.35);
-    color:#ffe8a1;
-    padding:12px;
-    border-radius:14px;
-    margin-top:18px;
-    font-size:13px;
-    line-height:1.7;
-}
-
-footer{
-    text-align:center;
-    color:#b9cbe0;
-    font-size:12px;
-    margin:25px 0 10px;
+  white-space:nowrap;
 }
 </style>
 </head>
 
 <body>
 
-<div class="container">
+<canvas id="game"></canvas>
 
-<!-- LOGIN -->
-<section id="loginScreen">
+<div id="hud">
 
-    <div class="logo">🪪</div>
+  <div id="logo">
+    XOSHNAW CITY
+  </div>
 
-    <div class="card">
+  <div id="speed">
+    0 KM/H
+  </div>
 
-        <h1>KURD PASS</h1>
+  <div id="info">
+    جوڵان بە Joystick
+  </div>
 
-        <p class="subtitle">
-            ناسنامەی دیجیتاڵی تایبەتی
-        </p>
+  <div id="joystick">
+    <div id="stick"></div>
+  </div>
 
-        <label>ناوی بەکارهێنەر</label>
-        <input id="loginName" type="text" placeholder="ناوت بنووسە">
+  <button id="jumpButton" class="button">
+    ↑
+  </button>
 
-        <label>وشەی نهێنی</label>
-        <input id="loginPassword" type="password" placeholder="وشەی نهێنی">
+  <button id="carButton" class="button">
+    🚗
+  </button>
 
-        <button onclick="login()">
-            چوونەژوورەوە
-        </button>
+</div>
 
-        <button class="secondary" onclick="demoLogin()">
-            چوونەژوورەوەی تاقیکردنەوە
-        </button>
+<script src="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.min.js"></script>
 
-        <div class="notice">
-            ئەم سیستەمە نموونەییە و ناسنامە یان بەڵگەنامەی فەرمی حکومەت نییە.
-        </div>
+<script>
 
-    </div>
+/* =========================
+   BASIC SETUP
+========================= */
 
-    <footer>
-        KURD PASS © 2026
-    </footer>
+const canvas = document.getElementById("game");
 
-</section>
+const renderer =
+new THREE.WebGLRenderer({
+  canvas:canvas,
+  antialias:true
+});
+
+renderer.setPixelRatio(
+  Math.min(window.devicePixelRatio,2)
+);
+
+renderer.setSize(
+  window.innerWidth,
+  window.innerHeight
+);
+
+renderer.shadowMap.enabled = true;
+
+renderer.shadowMap.type =
+THREE.PCFSoftShadowMap;
 
 
-<!-- DASHBOARD -->
-<section id="dashboardScreen" class="hidden">
+/* =========================
+   SCENE
+========================= */
 
-    <div class="header">
+const scene =
+new THREE.Scene();
 
-        <div class="
+scene.background =
+new THREE.Color(0x8db5d6);
+
+scene.fog =
+new THREE.Fog(
+  0x8db5d6,
+  80,
+  450
+);
+
+
+/* =========================
+   CAMERA
+========================= */
+
+const camera =
+new THREE.PerspectiveCamera(
+  65,
+  window.innerWidth /
+  window.innerHeight,
+  0.1,
+  700
+);
+
+
+/* =========================
+   LIGHT
+========================= */
+
+const skyLight =
+new THREE.HemisphereLight(
+  0xffffff,
+  0x334433,
+  2
+);
+
+scene.add(skyLight);
+
+
+const sun =
+new THREE.DirectionalLight(
+  0xffffff,
+  3
+);
+
+sun.position.set(
+  -100,
+  150,
+  80
+);
+
+sun.castShadow = true;
+
+sun.shadow.mapSize.width = 2048;
+sun.shadow.mapSize.height = 2048;
+
+scene.add(sun);
+
+
+/* =========================
+   GROUND
+========================= */
+
+const ground =
+new THREE.Mesh(
+
+  new THREE.PlaneGeometry(
+    600,
+    600
+  ),
+
+  new THREE.MeshStandardMaterial({
+    color:0x405b40,
+    roughness:1
+  })
+
+);
+
+ground.rotation.x =
+-Math.PI / 2;
+
+ground.receiveShadow = true;
+
+scene.add(ground);
+
+
+/* =========================
+   CREATE BOX
+========================= */
+
+function createBox(
+  x,
+  y,
+  z,
+  width,
+  height,
+  depth,
+  color
+){
+
+  const mesh =
+  new THREE.Mesh(
+
+    new THREE.BoxGeometry(
+      width,
+      height,
+      depth
+    ),
+
+    new THREE.MeshStandardMaterial({
+      color:color,
+      roughness:.8
+    })
+
+  );
+
+  mesh.position.set(
+    x,
+    y,
+    z
+  );
+
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+
+  scene.add(mesh);
+
+  return mesh;
+}
+
+
+/* =========================
+   ROADS
+========================= */
+
+function createRoad(
+  x,
+  z,
+  width,
+  depth
+){
+
+  return createBox(
+    x,
+    .03,
+    z,
+    width,
+    .06,
+    depth,
+    0x25272a
+  );
+
+}
+
+
+for(
+  let i=-240;
+  i<=240;
+  i+=60
+){
+
+  createRoad(
+    0,
+    i,
+    600,
+    18
+  );
+
+}
+
+
+for(
+  let i=-240;
+  i<=240;
+  i+=60
+){
+
+  createRoad(
+    i,
+    0,
+    18,
+    600
+  );
+
+}
+
+
+/* =========================
+   BUILDINGS
+========================= */
+
+const buildingColors=[
+  0x6b7077,
+  0x7b685d,
+  0x53636c,
+  0x817568,
+  0x5f666e,
+  0x777b72
+];
+
+
+for(
+  let x=-210;
+  x<=210;
+  x+=30
+){
+
+  for(
+    let z=-210;
+    z<=210;
+    z+=30
+  ){
+
+    /*
+      leave roads empty
+    */
+
+    if(
+      Math.abs(x % 60) < 10 ||
+      Math.abs(z % 60) < 10
+    ){
+      continue;
+    }
+
+
+    const height =
+      12 +
+      Math.random()*35;
+
+
+    const color =
+      buildingColors[
+        Math.floor(
+          Math.random()*
+          buildingColors.length
+        )
+      ];
+
+
+    createBox(
+      x,
+      height/2,
+      z,
+      19,
+      height,
+      19,
+      color
+    );
+
+  }
+
+}
+
+
+/* =========================
+   TREES
+========================= */
+
+function createTree(
+  x,
+  z
+){
+
+  createBox(
+    x,
+    2,
+    z,
+    1.2,
+    4,
+    1.2,
+    0x573a25
+  );
+
+
+  const crown =
+  new THREE.Mesh(
+
+    new THREE.SphereGeometry(
+      4.5,
+      12,
+      10
+    ),
+
+    new THREE.MeshStandardMaterial({
+      color:0x235a31
+    })
+
+  );
+
+  crown.position.set(
+    x,
+    7,
+    z
+  );
+
+  crown.castShadow=true;
+
+  scene.add(crown);
+
+}
+
+
+for(
+  let i=0;
+  i<80;
+  i++
+){
+
+  const x =
+    (Math.random()-.5)*500;
+
+  const z =
+    (Math.random()-.5)*500;
+
+
+  if(
+    Math.abs(x%60)<13 ||
+    Math.abs(z%60)<13
+  ){
+    continue;
+  }
+
+
+  createTree(
+    x,
+    z
+  );
+
+}
+
+
+/* =========================
+   PLAYER
+========================= */
+
+const player =
+new THREE.Group();
+
+scene.add(player);
+
+
+/* body */
+
+const body =
+new THREE.Mesh(
+
+  new THREE.CapsuleGeometry(
+    .65,
+    1.4,
+    6,
+    12
+  ),
+
+  new THREE.MeshStandardMaterial({
+    color:0x20252a
+  })
+
+);
+
+body.position.y=1.3;
+
+body.castShadow=true;
+
+player.add(body);
+
+
+/* head */
+
+const head =
+new THREE.Mesh(
+
+  new THREE.SphereGeometry(
+    .48,
+    16,
+    16
+  ),
+
+  new THREE.MeshStandardMaterial({
+    color:0xc99068
+  })
+
+);
+
+head.position.y=2.55;
+
+head.castShadow=true;
+
+player.add(head);
+
+
+/* =========================
+   CAR
+========================= */
+
+const car =
+new THREE.Group();
+
+scene.add(car);
+
+
+/* car body */
+
+const carBody =
+new THREE.Mesh(
+
+  new THREE.BoxGeometry(
+    3.8,
+    1.1,
+    6
+  ),
+
+  new THREE.MeshStandardMaterial({
+    color:0xb71919,
+    metalness:.2,
+    roughness:.4
+  })
+
+);
+
+carBody.position.y=1;
+
+carBody.castShadow=true;
+
+car.add(carBody);
+
+
+/* roof */
+
+const roof =
+new THREE.Mesh(
+
+  new THREE.BoxGeometry(
+    2.8,
+    1.05,
+    3
+  ),
+
+  new THREE.MeshStandardMaterial({
+    color:0x1e252c,
+    metalness:.2,
+    roughness:.35
+  })
+
+);
+
+roof.position.set(
+  0,
+  1.9,
+  -.2
+);
+
+roof.castShadow=true;
+
+car.add(roof);
+
+
+/* wheels */
+
+function createWheel(
+  x,
+  z
+){
+
+  const wheel =
+  new THREE.Mesh(
+
+    new THREE.CylinderGeometry(
+      .55,
+      .55,
+      .45,
+      20
+    ),
+
+    new THREE.MeshStandardMaterial({
+      color:0x111111
+    })
+
+  );
+
+  wheel.rotation.z =
+    Math.PI/2;
+
+  wheel.position.set(
+    x,
+    .55,
+    z
+  );
+
+  wheel.castShadow=true;
+
+  car.add(wheel);
+
+}
+
+
+createWheel(-1.8,-2);
+createWheel(1.8,-2);
+createWheel(-1.8,2);
+createWheel(1.8,2);
+
+
+/* =========================
+   CONTROLS
+========================= */
+
+let joyX=0;
+let joyY=0;
+
+const joystick =
+document.getElementById(
+  "joystick"
+);
+
+const stick =
+document.getElementById(
+  "stick"
+);
+
+
+function updateJoystick(e){
+
+  const rect =
+    joystick.getBoundingClientRect();
+
+
+  const centerX =
+    rect.left +
+    rect.width/2;
+
+  const centerY =
+    rect.top +
+    rect.height/2;
+
+
+  let x =
+    (e.clientX-centerX)/45;
+
+  let y =
+    (e.clientY-centerY)/45;
+
+
+  const distance =
+    Math.sqrt(
+      x*x+y*y
+    );
+
+
+  if(distance>1){
+
+    x/=distance;
+    y/=distance;
+
+  }
+
+
+  joyX=x;
+  joyY=y;
+
+
+  stick.style.transform =
+    `translate(
+      ${x*35}px,
+      ${y*35}px
+    )`;
+
+}
+
+
+joystick.addEventListener(
+  "pointerdown",
+  e=>{
+
+    joystick.setPointerCapture(
+      e.pointerId
+    );
+
+    updateJoystick(e);
+
+  }
+);
+
+
+joystick.addEventListener(
+  "pointermove",
+  e=>{
+
+    if(e.buttons){
+
+      updateJoystick(e);
+
+    }
+
+  }
+);
+
+
+joystick.addEventListener(
+  "pointerup",
+  resetJoystick
+);
+
+
+joystick.addEventListener(
+  "pointercancel",
+  resetJoystick
+);
+
+
+function resetJoystick(){
+
+  joyX=0;
+  joyY=0;
+
+  stick.style.transform =
+    "translate(0,0)";
+
+}
+
+
+/* =========================
+   MOVEMENT
+========================= */
+
+let inCar=false;
+
+document.getElementById(
+  "carButton"
+).onclick=()=>{
+
+  inCar=!inCar;
+
+  document.getElementById(
+    "info"
+  ).textContent =
+    inCar
+      ? "ئێستا لە ئۆتۆمبێلەکەیت"
+      : "ئێستا پیادەیت";
+
+};
+
+
+/* =========================
+   JUMP
+========================= */
+
+let jumpVelocity=0;
+
+document.getElementById(
+  "jumpButton"
+).onclick=()=>{
+
+  if(player.position.y<=.01){
+
+    jumpVelocity=8;
+
+  }
+
+};
+
+
+/* =========================
+   GAME LOOP
+========================= */
+
+const clock =
+new THREE.Clock();
+
+
+function animate(){
+
+  requestAnimationFrame(
+    animate
+  );
+
+
+  const dt =
+    Math.min(
+      clock.getDelta(),
+      .04
+    );
+
+
+  /* player */
+
+  if(!inCar){
+
+    const speed=10;
+
+    player.position.x +=
+      joyX*speed*dt;
+
+    player.position.z +=
+      joyY*speed*dt;
+
+
+    if(
+      Math.abs(joyX)+
+      Math.abs(joyY)>0.1
+    ){
+
+      player.rotation.y =
+        Math.atan2(
+          joyX,
+          joyY
+        );
+
+    }
+
+
+    /* jump */
+
+    jumpVelocity -=
+      20*dt;
+
+    player.position.y +=
+      jumpVelocity*dt;
+
+
+    if(player.position.y<0){
+
+      player.position.y=0;
+      jumpVelocity=0;
+
+    }
+
+
+    player.position.x =
+      THREE.MathUtils.clamp(
+        player.position.x,
+        -280,
+        280
+      );
+
+    player.position.z =
+      THREE.MathUtils.clamp(
+        player.position.z,
+        -280,
+        280
+      );
+
+
+  }else{
+
+    /* car */
+
+    const speed=22;
+
+    car.rotation.y -=
+      joyX*dt*1.8;
+
+
+    const direction =
+      new THREE.Vector3(
+        Math.sin(
+          car.rotation.y
+        ),
+        0,
+        Math.cos(
+          car.rotation.y
+        )
+      );
+
+
+    car.position.addScaledVector(
+      direction,
+      -joyY*speed*dt
+    );
+
+
+    car.position.x =
+      THREE.MathUtils.clamp(
+        car.position.x,
+        -280,
+        280
+      );
+
+    car.position.z =
+      THREE.MathUtils.clamp(
+        car.position.z,
+        -280,
+        280
+      );
+
+  }
+
+
+  /* =========================
+     CAMERA
+  ========================= */
+
+  const target =
+    inCar
+      ? car.position
+      : player.position;
+
+
+  const cameraTarget =
+    new THREE.Vector3(
+      target.x,
+      target.y+1.5,
+      target.z
+    );
+
+
+  let offset;
+
+
+  if(inCar){
+
+    offset =
+      new THREE.Vector3(
+        0,
+        7,
+        12
+      );
+
+    offset.applyAxisAngle(
+      new THREE.Vector3(0,1,0),
+      car.rotation.y
+    );
+
+  }else{
+
+    offset =
+      new THREE.Vector3(
+        0,
+        6,
+        9
+      );
+
+  }
+
+
+  const desired =
+    cameraTarget
+      .clone()
+      .add(offset);
+
+
+  camera.position.lerp(
+    desired,
+    .09
+  );
+
+
+  camera.lookAt(
+    cameraTarget
+  );
+
+
+  /* speed */
+
+  const velocity =
+    inCar
+      ? Math.round(
+          Math.abs(joyY)*90
+        )
+      : 0;
+
+
+  document.getElementById(
+    "speed"
+  ).textContent =
+    velocity+" KM/H";
+
+
+  renderer.render(
+    scene,
+    camera
+  );
+
+}
+
+
+animate();
+
+
+/* =========================
+   RESIZE
+========================= */
+
+window.addEventListener(
+  "resize",
+  ()=>{
+
+    camera.aspect =
+      window.innerWidth /
+      window.innerHeight;
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(
+      window.innerWidth,
+      window.innerHeight
+    );
+
+  }
+);
+
+</script>
+
+</body>
+</html>
