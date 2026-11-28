@@ -1,93 +1,28 @@
-<!doctype html>
-<html lang="ku" dir="rtl">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Catch Up Style – Test</title>
+<!doctype html><html lang="ku" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Money Jump</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#faffff;font-family:Arial,Tahoma,sans-serif;touch-action:none}
-canvas{width:100%;height:100%;display:block}
-#score{position:fixed;top:12%;left:0;right:0;text-align:center;font:400 clamp(48px,13vw,76px)/1 Arial;color:#050505;pointer-events:none}
-#gem{position:fixed;top:4%;right:6%;font:22px Arial;color:#111;display:flex;gap:7px;align-items:center;direction:ltr;pointer-events:none}
-.diamond{width:25px;height:25px;background:#00ed38;clip-path:polygon(25% 0,75% 0,100% 45%,50% 100%,0 45%)}
-#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#efffffcc}
-#box{background:#fff;padding:24px 20px;border-radius:20px;border:1px solid #9de4e4;text-align:center;width:min(86vw,340px);box-shadow:0 10px 35px #6bbbbb44}
-h2{margin:0 0 8px;color:#078b91;font-size:27px}p{line-height:1.8;color:#345;margin:8px 0 18px}
-button{background:#00aeb1;color:white;border:0;border-radius:14px;padding:13px 30px;font-size:19px;font-weight:bold}
-#help{position:fixed;bottom:12px;left:0;right:0;text-align:center;color:#288c8e;font-size:12px;pointer-events:none}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#e5ffff,#faffff);font-family:Tahoma,Arial;color:#173b3d}header{display:flex;justify-content:space-between;align-items:center;padding:16px 5%;gap:8px}.logo{font-size:24px;font-weight:bold;color:#078c8e}button{border:0;border-radius:12px;padding:12px 17px;background:#00a8aa;color:white;font-weight:bold;font-size:15px}button.alt{background:#e7fafa;color:#087f82;border:1px solid #b5e5e4}main{max-width:900px;margin:auto;padding:15px 5%}.hero{background:linear-gradient(130deg,#078e91,#20c5b8);color:white;padding:30px 20px;border-radius:23px;text-align:center}.hero h1{font-size:clamp(30px,7vw,45px);margin:0 0 10px}.hero p{line-height:1.9}.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:17px 0}.card{background:white;border:1px solid #c6eceb;border-radius:17px;padding:17px}.card h3{color:#078c8e;margin:0 0 8px}.card p{font-size:14px;line-height:1.8;margin:0}.notice{background:#fff6dd;border:1px solid #f0d994;padding:13px;border-radius:13px;font-size:13px;line-height:1.8}#gamearea{display:none;margin-top:18px}canvas{width:100%;height:62vh;min-height:400px;background:white;border:1px solid #bde9e7;border-radius:18px;touch-action:none}.hud{display:flex;justify-content:space-between;padding:9px;color:#087f82;font-weight:bold}#modal{display:none;position:fixed;inset:0;background:#123b3bbb;align-items:center;justify-content:center;padding:18px}#modal section{background:white;border-radius:18px;padding:22px;width:min(100%,350px)}input{display:block;width:100%;padding:12px;border:1px solid #acd;border-radius:10px;margin:12px 0}.small{text-align:center;color:#688;font-size:12px;line-height:1.7;margin:20px}
 </style>
-</head>
-<body>
-<canvas id="c"></canvas><div id="score">0</div><div id="gem"><span id="gems">4</span><i class="diamond"></i></div>
-<div id="menu"><div id="box"><h2>CATCH RUN</h2><p>بە تۆپە ڕەشەکەدا بە چەپ و ڕاست بجوڵێ و بەربەستەکان خۆت لێ بپارێزە. بۆ کۆکردنەوەی ئەڵماسەکان لەسەریان بڕۆ.</p><button id="go">دەستپێبکە</button></div></div>
-<div id="help">پەنجەکەت لەسەر شاشەدا بکێشە بۆ چەپ و ڕاست</div>
+<header><div class="logo">💎 MONEY JUMP</div><div><button class="alt" onclick="auth('چوونەژوورەوە')">چوونەژوورەوە</button> <button onclick="auth('دروستکردنی ئەکاونت')">ئەکاونت دروست بکە</button></div></header>
+<main><section class="hero"><h1>بەخێربێی بۆ Money Jump</h1><p>ئێرە شوێنی تاقیکردنەوەی خێرایی و وردبینییە. تۆپەکەت بجوڵێنە، بەربەستەکان تێپەڕێنە و خاڵ کۆبکەرەوە.</p><div class="actions"><button onclick="start()">🎮 یاری دیمۆ دەستپێبکە</button><button class="alt" onclick="alert('بە چەپ و ڕاست بجوڵێ و لە بەربەستەکان دووربکەوە.')">ڕێنمایی یاری</button></div></section>
+<div class="cards"><article class="card"><h3>🎮 یاری دیمۆ</h3><p>بەبێ پارە و بە خاڵی خەیاڵی یاری بکە و ڕاهێنان بکە.</p></article><article class="card"><h3>👤 ئەکاونت</h3><p>ڕووکارێکی تاقیکردنەوەی چوونەژوورەوە و دروستکردنی ئەکاونت.</p></article><article class="card"><h3>🏆 ئەنجام</h3><p>خاڵ و باشترین ئەنجامت ببینە. خاڵەکان پارە نین.</p></article></div>
+<div class="notice"><b>ئاگاداری:</b> ئەمە دیمۆیە؛ هیچ پارەی ڕاستەقینە وەرناگیرێت و هیچ قازانجی دڵنیایی ٥ ئەوەندە بەڵێن نادرێت. یارییەکە بۆ هەموو دۆخێکدا هەمان ڕێسای ڕوون هەیە و قورسایی شاراوەی نییە.</div><p id="profile"></p>
+<div id="gamearea"><div class="hud"><span>خاڵ: <b id="score">0</b></span><span>باشترین: <b id="best">0</b></span><span>دیمۆ</span></div><canvas id="cv"></canvas><div class="actions"><button class="alt" onclick="stop()">گەڕانەوە</button><button onclick="start()">دووبارە یاری بکە</button></div></div><p class="small">Money Jump — وەشانی تاقیکردنەوەی بێ پارە. پارەدان و وەرگرتنی پارە لەم فایلەدا نییە.</p></main>
+<div id="modal"><section><h3 id="mt"></h3><input id="uname" placeholder="ناوی بەکارهێنەر"><p style="font-size:12px;line-height:1.7">ئەمە تەنها ڕووکاری دیمۆیە؛ زانیارییەکان بە سێرڤەر نانێردرێن و ئەکاونتی ڕاستەقینە دروست ناکات.</p><button onclick="saveuser()">بەردەوامبە</button> <button class="alt" onclick="modal.style.display='none'">داخستن</button></section></div>
 <script>
-(()=>{
-const c=document.getElementById('c'),x=c.getContext('2d');let w,h,dpr;
-function size(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*dpr;c.height=h*dpr;x.setTransform(dpr,0,0,dpr,0,0)}onresize=size;size();
-let run=false,score=0,gems=4,ballX=0,goalX=0,objects=[],clock=0,last=0,over=false;
-const hy=()=>h*.39, cx=()=>w/2;
-function path(a,b,col){x.fillStyle=col;x.beginPath();x.moveTo(...a[0]);for(let i=1;i<a.length;i++)x.lineTo(...a[i]);x.closePath();x.fill()}
-function city(){
- x.fillStyle='#fbffff';x.fillRect(0,0,w,h);
- const horizon=hy(),center=cx();
- // distant soft glow
- let gr=x.createLinearGradient(0,0,0,horizon);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#e9ffff');x.fillStyle=gr;x.fillRect(0,0,w,horizon+20);
- for(let side of [-1,1])for(let i=0;i<17;i++){
-  let z=i/16, depth=.12+z*.88, base=horizon+z*z*h*.29;
-  let bx=center+side*(w*.10+z*w*.48),bw=9+z*38,bh=22+z*150;
-  let col=['#63d1cf','#6fb4d4','#56c6c5','#8adbd7'][i%4];
-  x.fillStyle=col;x.fillRect(bx-bw/2,base-bh,bw,bh);
-  x.fillStyle='rgba(255,255,255,.18)';x.fillRect(bx-bw/2,base-bh,bw*.23,bh);
- }
- // road
- path([[center-w*.105,horizon],[center+w*.105,horizon],[w*.99,h],[w*.01,h]],'#fff');
- // side boundaries
- x.strokeStyle='#b4eeee';x.lineWidth=2;x.beginPath();x.moveTo(center-w*.105,horizon);x.lineTo(w*.01,h);x.moveTo(center+w*.105,horizon);x.lineTo(w*.99,h);x.stroke();
-}
-function project(z,offset=0){let p=z*z;return {y:hy()+p*(h-hy()),x:cx()+offset*(w*.43)*(.15+.85*z),s:4+z*52}}
-function drawCube(o){
- let p=project(o.z,o.x),s=p.s;
- x.save();x.translate(p.x,p.y);
- x.fillStyle='#3baeb6';x.beginPath();x.moveTo(-s*.5,-s);x.lineTo(s*.45,-s);x.lineTo(s*.45,0);x.lineTo(-s*.5,0);x.closePath();x.fill();
- x.fillStyle='#8be0dc';x.beginPath();x.moveTo(-s*.5,-s);x.lineTo(-s*.18,-s*1.28);x.lineTo(s*.78,-s*1.28);x.lineTo(s*.45,-s);x.closePath();x.fill();
- x.fillStyle='#5dbec4';x.beginPath();x.moveTo(s*.45,-s);x.lineTo(s*.78,-s*1.28);x.lineTo(s*.78,-s*.28);x.lineTo(s*.45,0);x.closePath();x.fill();
- x.restore();
-}
-function drawGem(o){let p=project(o.z,o.x),s=p.s*.36;x.save();x.translate(p.x,p.y-s*1.3);x.rotate(Math.sin(clock*3+o.z*8)*.25);x.fillStyle='#00ed38';x.beginPath();x.moveTo(-s,-s*.35);x.lineTo(-s*.45,-s);x.lineTo(s*.45,-s);x.lineTo(s,s*.0);x.lineTo(0,s*1.2);x.closePath();x.fill();x.restore()}
-function drawBall(){
- let px=cx()+ballX*w*.34,py=h*.77,r=Math.min(w,h)*.067;
- // long shadow on track
- let sh=x.createLinearGradient(px,py,px, h);sh.addColorStop(0,'#111111e8');sh.addColorStop(1,'#11111100');
- path([[px-r*.62,py+r*.45],[px+r*.62,py+r*.45],[px+r*2.7,h],[px-r*2.7,h]],sh);
- x.fillStyle='#00000025';x.beginPath();x.ellipse(px,py+r*.72,r*1.1,r*.35,0,0,Math.PI*2);x.fill();
- let g=x.createRadialGradient(px-r*.4,py-r*.5,1,px,py,r);g.addColorStop(0,'#626262');g.addColorStop(.55,'#292929');g.addColorStop(1,'#050505');
- x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,Math.PI*2);x.fill();
- x.fillStyle='#ffffff44';x.beginPath();x.ellipse(px-r*.25,py-r*.7,r*.28,r*.1,-.5,0,Math.PI*2);x.fill();
-}
-function frame(t){
- let dt=Math.min(.04,(t-last)/1000||0);last=t;clock+=dt;
- if(run){
-  score+=dt*1.4;ballX+=(goalX-ballX)*Math.min(1,dt*7);
-  if(Math.random()<dt*(.65+score*.012))objects.push({z:.03,x:(Math.random()*1.5-.75),type:Math.random()<.23?'gem':'cube'});
-  for(let o of objects)o.z+=dt*(.32+Math.min(.28,score*.0015));
-  objects=objects.filter(o=>o.z<1.08);
-  for(let o of objects)if(o.z>.91&&o.z<.97&&Math.abs(o.x-ballX)<.22){if(o.type==='gem'){gems++;o.z=2}else{finish();break}}
-  document.getElementById('score').textContent=Math.floor(score);
-  document.getElementById('gems').textContent=gems;
- }
- city();for(let o of objects.sort((a,b)=>a.z-b.z)){if(o.type==='gem')drawGem(o);else drawCube(o)}
- // occasional colorful rival balls ahead, like video
- if(run&&score%17<1){let p=project(.68,.05);x.fillStyle='#292929';x.beginPath();x.arc(p.x,p.y-20,8,0,7);x.fill()}
- drawBall();requestAnimationFrame(frame);
-}
-function start(){score=0;objects=[];ballX=0;goalX=0;run=true;document.getElementById('menu').style.display='none'}
-function finish(){run=false;document.querySelector('#box h2').textContent='یاری تەواو بوو';document.querySelector('#box p').innerHTML='خاڵەکانت: '+Math.floor(score)+'<br>ئەڵماس: '+gems;document.getElementById('go').textContent='دووبارە یاری بکە';document.getElementById('menu').style.display='flex'}
-document.getElementById('go').onclick=start;
-let sx=null;addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
-addEventListener('touchmove',e=>{if(!run||sx===null)return;let dx=e.touches[0].clientX-sx;goalX=Math.max(-1,Math.min(1,goalX+dx/w*2.5));sx=e.touches[0].clientX},{passive:true});
-addEventListener('touchend',()=>sx=null);
-addEventListener('mousemove',e=>{if(run&&e.buttons)goalX=Math.max(-1,Math.min(1,(e.clientX-w/2)/(w*.4)))});
-addEventListener('keydown',e=>{if(e.key==='ArrowLeft')goalX=Math.max(-1,goalX-.22);if(e.key==='ArrowRight')goalX=Math.min(1,goalX+.22);if(e.key===' '&&!run)start()});
-requestAnimationFrame(frame);
-})();
-</script></body></html>
+const cv=document.getElementById('cv'),c=cv.getContext('2d'),area=document.getElementById('gamearea');let w,h,run=false,xp=0,tp=0,score=0,best=0,obs=[],timer=0,last=0;
+function resize(){let r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);w=r.width;h=r.height;cv.width=w*d;cv.height=h*d;c.setTransform(d,0,0,d,0,0)}
+function start(){area.style.display='block';resize();run=true;score=0;xp=tp=0;obs=[];timer=0;document.getElementById('score').textContent='0';area.scrollIntoView({behavior:'smooth'})}
+function stop(){run=false;area.style.display='none'}
+function auth(t){document.getElementById('mt').textContent=t;modal.style.display='flex'}
+function saveuser(){let n=uname.value.trim();if(!n){alert('ناو بنووسە');return}profile.textContent='بەخێربێیت، '+n+' (ئەکاونتی تاقیکردنەوە)';modal.style.display='none'}
+function move(v){if(run)tp=Math.max(-1,Math.min(1,tp+v*.45))}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)});
+let sx=null;cv.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});cv.addEventListener('touchmove',e=>{if(sx!==null){let n=e.touches[0].clientX;move((n-sx)/45);sx=n}},{passive:true});cv.addEventListener('touchend',()=>sx=null);
+function draw(){c.fillStyle='#f7ffff';c.fillRect(0,0,w,h);let hy=h*.34,m=w/2;
+for(let s of [-1,1])for(let i=0;i<12;i++){let z=i/11,bx=m+s*(w*.1+z*w*.45),by=hy+z*z*h*.25,bw=8+z*32,bh=20+z*120;c.fillStyle=['#72d6d2','#8be1dd','#66c5ce'][i%3];c.fillRect(bx-bw/2,by-bh,bw,bh)}
+c.fillStyle='#fff';c.beginPath();c.moveTo(m-w*.1,hy);c.lineTo(m+w*.1,hy);c.lineTo(w,h);c.lineTo(0,h);c.fill();c.strokeStyle='#b9eeee';c.beginPath();c.moveTo(m-w*.1,hy);c.lineTo(0,h);c.moveTo(m+w*.1,hy);c.lineTo(w,h);c.stroke();
+for(let o of obs){let z=o.z,y=hy+z*z*(h-hy),xx=m+o.lane*w*.34*z,s=5+z*36;c.fillStyle='#70d5d1';c.fillRect(xx-s/2,y-s,s,s)}
+let px=m+xp*w*.31,py=h*.79,r=22;c.fillStyle='#222';c.beginPath();c.ellipse(px,py+16,25,7,0,0,7);c.fill();let g=c.createRadialGradient(px-8,py-9,1,px,py,r);g.addColorStop(0,'#666');g.addColorStop(1,'#050505');c.fillStyle=g;c.beginPath();c.arc(px,py,r,0,7);c.fill()}
+function frame(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;if(run){xp+=(tp-xp)*Math.min(1,dt*8);score+=dt*10;timer+=dt;if(timer>.85){timer=0;obs.push({z:.02,lane:Math.floor(Math.random()*3)-1})}obs.forEach(o=>o.z+=dt*.37);obs=obs.filter(o=>o.z<1.08);for(let o of obs)if(o.z>.91&&o.z<.97&&Math.abs(o.lane-xp)<.35){run=false;best=Math.max(best,Math.floor(score));document.getElementById('best').textContent=best;alert('یاری تەواو بوو! خاڵەکانت: '+Math.floor(score));break}document.getElementById('score').textContent=Math.floor(score)}draw();requestAnimationFrame(frame)}
+requestAnimationFrame(frame);addEventListener('resize',()=>{if(area.style.display!=='none')resize()});
+</script></html>
