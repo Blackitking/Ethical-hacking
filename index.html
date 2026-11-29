@@ -18,7 +18,7 @@
 <footer>Money Jump • وەشانی تاقیکردنەوە</footer>
 </main>
 <div id="auth"><div class="authcard"><div style="display:flex;justify-content:space-between;gap:8px"><h2>👤 هەژماری Money Jump</h2><button class="alt" id="close">×</button></div><div class="tabs"><button id="tabSignup">دروستکردنی ئەکاونت</button><button class="alt" id="tabLogin">چوونەژوورەوە</button></div>
-<form id="form"><div id="nameWrap"><label for="username">ناوی بەکارهێنەر</label><input id="username" minlength="3" maxlength="24" autocomplete="nickname" placeholder="ناوی بەکارهێنەر"></div><label for="email">ئیمەیڵ</label><input id="email" type="email" required autocomplete="email" placeholder="name@example.com"><label for="password">وشەی نهێنی</label><input id="password" type="password" minlength="6" required autocomplete="current-password" placeholder="لانیکەم ٦ پیت"><button class="submit" id="submit" type="submit">ئەکاونت دروست بکە</button></form><div class="msg" id="msg"></div><p class="note">ئەکاونتەکان لە Supabase هەڵدەگیرێن و دەتوانیت لە ئامێرە جیاوازەکانەوە بچیتە ژوورەوە. بۆ پشتڕاستکردنەوە، ڕەنگە پێویستت بە کردنەوەی ئیمەیڵەکەت بێت.</p></div></div>
+<form id="form"><div id="nameWrap"><label for="username">ناوی بەکارهێنەر</label><input id="username" minlength="3" maxlength="24" autocomplete="nickname" placeholder="ناوی بەکارهێنەر"></div><label for="email">ئیمەیڵ</label><input id="email" type="email" required autocomplete="email" placeholder="name@example.com"><label for="password">وشەی نهێنی</label><input id="password" type="password" minlength="6" required autocomplete="current-password" placeholder="لانیکەم ٦ پیت"><button class="submit" id="submit" type="submit">ئەکاونت دروست بکە</button></form><button type="button" class="alt" id="forgot" style="width:100%;margin-top:10px">وشەی نهێنیم لەبیرچووە</button><div class="msg" id="msg"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (()=>{
@@ -36,18 +36,41 @@ sb.auth.onAuthStateChange((_event,session)=>userUI(session));
 sb.auth.getSession().then(({data})=>userUI(data.session));
 $('form').onsubmit=async e=>{
 e.preventDefault();$('submit').disabled=true;$('msg').textContent='تکایە چاوەڕێ بکە...';
-const email=$('email').value.trim(),password=$('password').value;
+const email=$('email').value.trim().toLowerCase(),password=$('password').value;
 let result;
-if(mode==='signup'){
- const username=$('username').value.trim();
- if(username.length<3){$('msg').textContent='ناوی بەکارهێنەر دەبێت لانیکەم ٣ پیت بێت.';$('submit').disabled=false;return}
- result=await sb.auth.signUp({email,password,options:{data:{username}}});
-}else{result=await sb.auth.signInWithPassword({email,password})}
+try{
+ if(mode==='signup'){
+  const username=$('username').value.trim();
+  if(username.length<3){$('msg').textContent='ناوی بەکارهێنەر دەبێت لانیکەم ٣ پیت بێت.';$('submit').disabled=false;return}
+  result=await sb.auth.signUp({email,password,options:{data:{username}}});
+ }else{
+  result=await sb.auth.signInWithPassword({email,password});
+ }
+}catch(err){$('msg').textContent='پەیوەندی بە سێرڤەرەوە نەکرا. ئینتەرنێتەکەت بپشکنە.';$('submit').disabled=false;return}
 $('submit').disabled=false;
-if(result.error){$('msg').textContent='هەڵە: '+result.error.message;return}
-if(mode==='signup'&&!result.data.session){$('msg').textContent='ئەکاونتەکەت دروست بوو. ئیمەیڵەکەت بپشکنە و لینکی پشتڕاستکردنەوە بکەرەوە، پاشان بچۆ ژوورەوە.';return}
+if(result.error){
+ const m=(result.error.message||'').toLowerCase();
+ if(m.includes('invalid login credentials')) $('msg').textContent='ئیمەیڵ یان وشەی نهێنی هەڵەیە. هەمان ئیمەیڵ و وشەی نهێنیی کاتی تۆمارکردن بەکاربهێنە.';
+ else if(m.includes('email not confirmed')) $('msg').textContent='ئیمەیڵەکەت هێشتا پشتڕاست نەکراوەتەوە. ئیمەیڵەکەت بپشکنە و لینکی Supabase بکەرەوە.';
+ else if(m.includes('already registered')||m.includes('already been registered')) $('msg').textContent='ئەم ئیمەیڵە پێشتر تۆمارکراوە. لە بەشی چوونەژوورەوە بچۆ ژوورەوە.';
+ else $('msg').textContent='هەڵە: '+result.error.message;
+ return;
+}
+if(mode==='signup'){
+ const identities=result.data.user?.identities||[];
+ if(identities.length===0){$('msg').textContent='ئەم ئیمەیڵە پێشتر هەژماری هەیە. تکایە بچۆ بەشی چوونەژوورەوە، یان وشەی نهێنیت لەبیرچووە هەڵبژێرە.';return}
+ if(!result.data.session){$('msg').textContent='هەژمارەکەت تۆمار کرا. ئیمەیڵەکەت بپشکنە و لینکی پشتڕاستکردنەوە بکەرەوە، پاشان بچۆ ژوورەوە.';return}
+}
 $('msg').textContent='سەرکەوتوو بوو!';
 $('password').value='';$('auth').style.display='none';
+};
+$('forgot').onclick=async()=>{
+ const email=$('email').value.trim().toLowerCase();
+ if(!email){$('msg').textContent='سەرەتا ئیمەیڵەکەت بنووسە.';return}
+ $('forgot').disabled=true;$('msg').textContent='ناردنی لینکی گۆڕینی وشەی نهێنی...';
+ const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});
+ $('forgot').disabled=false;
+ $('msg').textContent=error?'ناردنی ئیمەیڵ سەرکەوتوو نەبوو: '+error.message:'ئەگەر ئەم ئیمەیڵە هەژماری هەبێت، لینکی گۆڕینی وشەی نهێنی بۆی نێردرا. ئیمەیڵەکەت بپشکنە.';
 };
 const cv=$('game'),c=cv.getContext('2d');let W,H,d=1,playing=false,score=0,best=+(localStorage.getItem('mj_best')||0),pos=0,target=0,things=[],spawn=0,last=0,time=0;$('best').textContent=best;
 function resize(){let r=cv.getBoundingClientRect();d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0)}
