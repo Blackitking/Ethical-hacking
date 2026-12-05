@@ -198,9 +198,17 @@ $('cashInfo').onclick=async()=>{
  $('sectionText').innerHTML='<p>داواکارییەکان بار دەکرێن...</p>';
  const {data:rows,error}=await sb.from('game_money_requests').select('*').order('created_at',{ascending:false}).limit(100);
  if(error){$('sectionText').textContent='نەتوانرا داواکارییەکان بخوێندرێنەوە. SQL setup پێویستە.';return}
+ const userIds=[...new Set((rows||[]).map(r=>r.user_id).filter(Boolean))];
+ const balanceMap={};let balanceReadError=false;
+ if(userIds.length){
+  const {data:walletRows,error:walletError}=await sb.from('game_wallets').select('user_id,balance').in('user_id',userIds);
+  if(walletError)balanceReadError=true;
+  else for(const w of (walletRows||[]))balanceMap[w.user_id]=Number(w.balance||0);
+ }
  let out='<div class="wallet-wrap"><div class="admin-card"><h3>داواکارییەکان</h3>';
  for(const r of (rows||[])){
-  out+=`<div class="admin-card"><b>${r.kind==='deposit'?'پارەدان':'ڕاکێشان'} — $${Number(r.amount).toFixed(2)}</b><p class="small-muted">FIB: ${escapeHtml(r.fib_number||'')}<br>ناوی هەژمار: ${escapeHtml(r.account_name||'')}<br>ناوی پرۆفایل: ${escapeHtml(r.profile_name||'')}<br>ئیمەیڵی نێردراو: ${escapeHtml(r.contact_email||'')}<br>ئیمەیڵی ئەکاونت: ${escapeHtml(r.account_email||'')}<br>دۆخ: ${escapeHtml(r.status)}</p>`;
+  const balanceLabel=balanceReadError?'نەتوانرا باڵانس بخوێندرێتەوە':(Object.prototype.hasOwnProperty.call(balanceMap,r.user_id)?'$'+balanceMap[r.user_id].toFixed(2):'$0.00 (هەژماری باڵانس نییە)');
+  out+=`<div class="admin-card"><b>${r.kind==='deposit'?'پارەدان':'ڕاکێشان'} — $${Number(r.amount).toFixed(2)}</b><p class="small-muted">FIB: ${escapeHtml(r.fib_number||'')}<br>ناوی هەژمار: ${escapeHtml(r.account_name||'')}<br>ناوی پرۆفایل: ${escapeHtml(r.profile_name||'')}<br>ئیمەیڵی نێردراو: ${escapeHtml(r.contact_email||'')}<br>ئیمەیڵی ئەکاونت: ${escapeHtml(r.account_email||'')}<br>${r.kind==='withdrawal'?'باڵانسی ئێستا: '+escapeHtml(balanceLabel)+'<br>':''}دۆخ: ${escapeHtml(r.status)}</p>`;
   if(r.receipt_path)out+=`<button class="alt" data-receipt="${escapeHtml(r.receipt_path)}">بینینی وەسڵ</button>`;
   if(r.status==='pending')out+=`<div class="admin-row"><button data-approve="${r.id}">قبوڵکردن</button><button class="alt" data-reject="${r.id}">ڕەتکردنەوە</button></div>`;
   out+='</div>';
