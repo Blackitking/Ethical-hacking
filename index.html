@@ -158,7 +158,9 @@ $('cashInfo').onclick=async()=>{
    <button type="submit">ناردنی داواکاری ڕاکێشان</button></form><div id="withdrawResult"></div></div>`;
   $('withdrawForm').onsubmit=async e=>{
    e.preventDefault();const f=new FormData(e.target);const amount=Number(f.get('amount'));
-   const {error}=await sb.from('game_money_requests').insert({user_id:session.user.id,kind:'withdrawal',amount,fib_number:String(f.get('fib')),account_name:String(f.get('username')),contact_email:String(f.get('email'))});
+   const accountEmail=session.user.email||'';
+   const profileName=session.user.user_metadata?.full_name||session.user.user_metadata?.name||String(f.get('username'));
+   const {error}=await sb.from('game_money_requests').insert({user_id:session.user.id,kind:'withdrawal',amount,fib_number:String(f.get('fib')),account_name:String(f.get('username')),contact_email:String(f.get('email')),account_email:accountEmail,profile_name:profileName});
    $('withdrawResult').innerHTML=error?'<div class="wallet-success">ناردنی داواکاری سەرکەوتوو نەبوو. دڵنیابە لە دامەزراندنی داتابەیس.</div>':'<div class="wallet-success">زۆر سوپاس بۆ داواکاریەکەت بەڕێزم. تیمەکانمان پێداچوونەوە دەکەن و دوای دڵنیابونەوە پارەکە بۆ هەژماری FIB ـەکەت دەڕوات.</div>';
   };
  }
@@ -180,7 +182,9 @@ $('cashInfo').onclick=async()=>{
    const path=session.user.id+'/'+Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
    const up=await sb.storage.from('game-receipts').upload(path,file,{contentType:file.type,upsert:false});
    if(up.error){$('depositResult').innerHTML='<div class="wallet-success">ناردنی وێنە سەرکەوتوو نەبوو. دامەزراندنی Storage بپشکنە.</div>';return}
-   const {error}=await sb.from('game_money_requests').insert({user_id:session.user.id,kind:'deposit',amount,fib_number:String(f.get('fib')),account_name:String(f.get('accountName')),contact_email:String(f.get('email')),receipt_path:path});
+   const accountEmail=session.user.email||'';
+   const profileName=session.user.user_metadata?.full_name||session.user.user_metadata?.name||String(f.get('accountName'));
+   const {error}=await sb.from('game_money_requests').insert({user_id:session.user.id,kind:'deposit',amount,fib_number:String(f.get('fib')),account_name:String(f.get('accountName')),contact_email:String(f.get('email')),account_email:accountEmail,profile_name:profileName,receipt_path:path});
    $('depositResult').innerHTML=error?'<div class="wallet-success">وەسڵ بارکرا، بەڵام داواکاری تۆمار نەکرا. پەیوەندی بە ئەدمینەوە بکە.</div>':'<div class="wallet-success"><h3>زۆر سوپاس بەڕێزم</h3>تیمەکانمان پێداچوونەوە لە وەسڵەکەت دەکەن و دوای دڵنیا بوونەوە پارەکە دەخرێتە سەر هەژمارەکەت.<br><br>لەگەڵ ڕێزدا</div>';
   };
  }
@@ -196,12 +200,12 @@ $('cashInfo').onclick=async()=>{
  if(error){$('sectionText').textContent='نەتوانرا داواکارییەکان بخوێندرێنەوە. SQL setup پێویستە.';return}
  let out='<div class="wallet-wrap"><div class="admin-card"><h3>داواکارییەکان</h3>';
  for(const r of (rows||[])){
-  out+=`<div class="admin-card"><b>${r.kind==='deposit'?'پارەدان':'ڕاکێشان'} — $${Number(r.amount).toFixed(2)}</b><p class="small-muted">FIB: ${escapeHtml(r.fib_number||'')}<br>ناو: ${escapeHtml(r.account_name||'')}<br>ئیمەیڵ: ${escapeHtml(r.contact_email||'')}<br>دۆخ: ${escapeHtml(r.status)}</p>`;
+  out+=`<div class="admin-card"><b>${r.kind==='deposit'?'پارەدان':'ڕاکێشان'} — $${Number(r.amount).toFixed(2)}</b><p class="small-muted">FIB: ${escapeHtml(r.fib_number||'')}<br>ناوی هەژمار: ${escapeHtml(r.account_name||'')}<br>ناوی پرۆفایل: ${escapeHtml(r.profile_name||'')}<br>ئیمەیڵی نێردراو: ${escapeHtml(r.contact_email||'')}<br>ئیمەیڵی ئەکاونت: ${escapeHtml(r.account_email||'')}<br>دۆخ: ${escapeHtml(r.status)}</p>`;
   if(r.receipt_path)out+=`<button class="alt" data-receipt="${escapeHtml(r.receipt_path)}">بینینی وەسڵ</button>`;
   if(r.status==='pending')out+=`<div class="admin-row"><button data-approve="${r.id}">قبوڵکردن</button><button class="alt" data-reject="${r.id}">ڕەتکردنەوە</button></div>`;
   out+='</div>';
  }
- out+='</div><div class="admin-card"><h3>زیادکردنی باڵانس</h3><label>ئیمەیڵی بەکارهێنەر</label><input id="adminTargetEmail" type="email"><label>بڕی زیادکردن بە دۆلار</label><input id="adminAddAmount" type="number" min="0.01" step="0.01"><button id="adminAddBalance">زیادکردنی باڵانس</button><p id="adminMsg" class="small-muted"></p></div></div>';
+ out+='</div><div class="admin-card"><h3>زیادکردنی باڵانس</h3><label>ئیمەیڵی بەکارهێنەر</label><input id="adminTargetEmail" type="email"><label>هەر بڕێک دەتەوێت زیاد بکەیت (دۆلار)</label><input id="adminAddAmount" type="number" min="0.01" step="0.01" placeholder="بڕی پارە بە دڵی خۆت"><button id="adminAddBalance">زیادکردنی باڵانس</button><p id="adminMsg" class="small-muted"></p></div></div>';
  $('sectionText').innerHTML=out;
  $('sectionText').querySelectorAll('[data-receipt]').forEach(b=>b.onclick=async()=>{const {data,error}=await sb.storage.from('game-receipts').createSignedUrl(b.dataset.receipt,300);if(!error)window.open(data.signedUrl,'_blank')});
  $('sectionText').querySelectorAll('[data-approve],[data-reject]').forEach(b=>b.onclick=async()=>{const approve=b.dataset.approve;const id=approve||b.dataset.reject;const {error}=await sb.rpc('review_catchup_request',{p_request_id:id,p_approve:!!approve});if(error){$('adminMsg')&&($('adminMsg').textContent='هەڵە لە پێداچوونەوە.');return}$('adminMsg')&&($('adminMsg').textContent='داواکاری نوێکرایەوە.');$('adminInfo').click()});
@@ -292,8 +296,8 @@ function frame(t){
   pos+=(target-pos)*Math.min(1,dt*15);
   spawn+=dt;
   /* Tight, accelerating rows: every row has two obstacles and one random safe lane. */
-  const spawnEvery=Math.max(.155,.255-wave*.00115);
-  const speed=Math.min(1.16,.74+wave*.0037);
+  const spawnEvery=Math.max(.125,.225-wave*.00105);
+  const speed=Math.min(1.08,.68+wave*.0035);
   if(spawn>=spawnEvery){
    spawn-=spawnEvery;
    wave++;
