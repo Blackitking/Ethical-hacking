@@ -93,7 +93,7 @@ $('forgot').onclick=async()=>{
  }catch(e){setMsg('نەتوانرا ئیمەیڵ بنێردرێت. ئینتەرنێتەکەت بپشکنە.')}finally{b.disabled=false}
 };
 $('cashInfo').onclick=()=>{document.querySelectorAll('.dashitem').forEach(x=>x.classList.remove('active'));$('cashInfo').classList.add('active');$('sectionMessage').style.display='block';$('sectionTitle').textContent='داخڵکردن و ڕاکێشان';$('sectionText').textContent='ئەم بەشە هێشتا بە سیستەمی پارەدانی ڕاستەقینە نەبەستراوەتەوە.';$('sectionMessage').scrollIntoView({behavior:'smooth',block:'nearest'})};
-$('helpInfo').onclick=()=>{document.querySelectorAll('.dashitem').forEach(x=>x.classList.remove('active'));$('helpInfo').classList.add('active');$('sectionMessage').style.display='block';$('sectionTitle').textContent='یارمەتی';$('sectionText').textContent='یاری دەستپێبکە، بە پەنجە یان تیرەکانی چەپ و ڕاست تۆپەکە بجوڵێنە، لە بەردەکان دووربکەوە و ١٠٠ بەرد تێپەڕێنە.';$('sectionMessage').scrollIntoView({behavior:'smooth',block:'nearest'})};
+$('helpInfo').onclick=()=>{document.querySelectorAll('.dashitem').forEach(x=>x.classList.remove('active'));$('helpInfo').classList.add('active');$('sectionMessage').style.display='block';$('sectionTitle').textContent='یارمەتی';$('sectionText').textContent='بە پەنجە لە لای چەپ، ناوەڕاست یان ڕاستی شاشە دابگرە تا تۆپەکە ڕاستەوخۆ بچێتە ئەو لاینە. هەروەها دەتوانیت سوایپ بکەیت یان تیرەکانی کیبۆرد بەکاربهێنیت.';$('sectionMessage').scrollIntoView({behavior:'smooth',block:'nearest'})};
 $('withdrawBtn').onclick=()=>{$('withdrawNote').textContent='بەشی کێشانەوە هێشتا بە پارەدان/پارەدانەوەی ڕاستەقینە نەبەستراوەتەوە.'};
 
 /* Three fixed lanes: -1 = left, 0 = middle, 1 = right. */
@@ -107,12 +107,29 @@ function openGame(){document.querySelectorAll('.dashitem').forEach(x=>x.classLis
 $('play').onclick=openGame;$('dashPlay').onclick=openGame;$('start').onclick=start;
 $('exit').onclick=()=>{playing=false;if(launchTimer)clearTimeout(launchTimer);$('launchSplash').classList.remove('show');$('gamePanel').classList.remove('game-fullscreen');document.body.classList.remove('is-playing');$('gamePanel').style.display='none';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
 
-/* Each swipe/key press moves exactly one lane, never free horizontal movement. */
+/* Touch a lane to jump directly there; swipes and keyboard remain supported. */
 function move(direction){if(!playing)return;const step=direction<0?-1:1;target=Math.max(-1,Math.min(1,target+step))}
-let tx=null;
-cv.addEventListener('touchstart',e=>{if(e.touches.length)tx=e.touches[0].clientX},{passive:true});
-cv.addEventListener('touchmove',e=>{if(tx!==null&&e.touches.length){const n=e.touches[0].clientX,delta=n-tx;if(Math.abs(delta)>=24){move(delta>0?1:-1);tx=n}}},{passive:true});
-cv.addEventListener('touchend',()=>tx=null);
+function chooseLaneAt(clientX){
+  if(!playing)return;
+  const rect=cv.getBoundingClientRect();
+  const x=Math.max(0,Math.min(rect.width,clientX-rect.left));
+  target=x<rect.width/3?-1:(x<rect.width*2/3?0:1);
+}
+let tx=null,ty=null,touchMoved=false;
+cv.addEventListener('touchstart',e=>{
+  if(e.touches.length){tx=e.touches[0].clientX;ty=e.touches[0].clientY;touchMoved=false}
+},{passive:true});
+cv.addEventListener('touchmove',e=>{
+  if(tx!==null&&e.touches.length){
+    const t=e.touches[0],dx=t.clientX-tx,dy=t.clientY-ty;
+    if(Math.abs(dx)>12||Math.abs(dy)>12)touchMoved=true;
+    if(Math.abs(dx)>=24){move(dx>0?1:-1);tx=t.clientX;ty=t.clientY}
+  }
+},{passive:true});
+cv.addEventListener('touchend',e=>{
+  if(tx!==null&&!touchMoved&&e.changedTouches.length)chooseLaneAt(e.changedTouches[0].clientX);
+  tx=ty=null;
+},{passive:true});
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();move(-1)}if(e.key==='ArrowRight'){e.preventDefault();move(1)}});
 function proj(z,l){return{x:W/2+l*W*.37*(.1+.9*z),y:H*.31+z*z*H*.69,s:5+z*40}}
 function poly(a,col){c.fillStyle=col;c.beginPath();c.moveTo(...a[0]);a.slice(1).forEach(p=>c.lineTo(...p));c.closePath();c.fill()}
