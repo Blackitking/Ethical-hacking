@@ -27,7 +27,7 @@
 <div id="userbar"><span id="welcome"></span><button class="alt" id="logout">چوونەدەرەوە</button></div>
 <nav class="dashboard" id="dashboard" aria-label="بەشە سەرەکییەکان"><button class="dashitem active" id="dashPlay"><span class="ico">🎮</span><span>یاری کردن</span></button><button class="dashitem" id="cashInfo"><span class="ico">💳</span><span>پارەدان / ڕاکێشان</span></button><button class="dashitem" id="adminInfo" style="display:none"><span class="ico">🛡️</span><span>ئەدمین</span></button><button class="dashitem" id="helpInfo"><span class="ico">❔</span><span>یارمەتی</span></button></nav>
 <div id="sectionMessage" class="feature" style="display:none;margin:12px 0"><h3 id="sectionTitle"></h3><p id="sectionText"></p></div>
-<section id="gamePanel"><div class="gameTop"><b style="font-size:20px">💎 CATCH UP KURDISH</b><span id="difficultyLabel">بەردی کۆکراوە: <b id="passedCount">0</b> / 60</span></div><div class="gameStage"><canvas id="game"></canvas><div id="overlay"><div><h2 id="ot">ئامادەی یارییت؟</h2><p id="op">تۆپەکە بە نێوان سێ لاینەکەدا بگوازەوە و لە بەربەستەکان دووربکەوە.</p><button id="start">دەستپێبکە</button></div></div></div><div class="gameBottom"><span>لە مۆبایل پەنجە بلەڕێنە • لە کۆمپیوتەر ← →</span><button class="alt" id="exit">گەڕانەوە</button></div><div class="withdraw-area" id="withdrawArea"><h3>🎉 بەردەکانت کۆکرانەوە!</h3><p>٢٠ بەرد = ١$، ٣٠ بەرد = ٢$، ٤٠ بەرد = ٣$، ٦٠ بەرد = ٥$.</p><button id="withdrawBtn">کێشانەوە</button><p id="withdrawNote"></p></div></section><footer>CATCH UP KURDISH • وەشانی تاقیکردنەوە</footer>
+<section id="gamePanel"><div class="gameTop"><b style="font-size:20px">💎 CATCH UP KURDISH</b><span id="difficultyLabel">بەردی کۆکراوە: <b id="passedCount">0</b> / 20</span></div><div class="gameStage"><canvas id="game"></canvas><div id="overlay"><div><h2 id="ot">ئامادەی یارییت؟</h2><p id="op">تۆپەکە بە نێوان سێ لاینەکەدا بگوازەوە و لە بەربەستەکان دووربکەوە.</p><button id="start">دەستپێبکە</button></div></div></div><div class="gameBottom"><span>لە مۆبایل پەنجە بلەڕێنە • لە کۆمپیوتەر ← →</span><button class="alt" id="exit">گەڕانەوە</button></div><div class="withdraw-area" id="withdrawArea"><h3>🎉 بەردەکانت کۆکرانەوە!</h3><p>٢٠ بەرد = ١$، ٣٠ بەرد = ٢$، ٤٠ بەرد = ٣$، ٥٠ بەرد = ٤$، ٦٠ بەرد = ٥$.</p><button id="withdrawBtn">کێشانەوە</button><p id="withdrawNote"></p></div></section><footer>CATCH UP KURDISH • وەشانی تاقیکردنەوە</footer>
 </main>
 <div id="launchSplash"><div class="splash-title">CATCH UP</div><div class="splash-sub">KURDISH</div><div class="splash-line"></div></div>
 <div id="entryModal" style="display:none;position:fixed;inset:0;background:#020b17e8;z-index:55;align-items:center;justify-content:center;padding:18px">
@@ -150,7 +150,7 @@ $('cashInfo').onclick=async()=>{
  function tabs(withdraw){$('showWithdraw').classList.toggle('alt',!withdraw);$('showDeposit').classList.toggle('alt',withdraw)}
  function showWithdraw(){
   tabs(true);
-  area.innerHTML=`<div class="wallet-card"><h3>💸 داواکاری ڕاکێشان</h3><form class="wallet-form" id="withdrawForm">
+  area.innerHTML=`<div class="wallet-card"><h3>💸 داواکاری ڕاکێشان</h3><div class="wallet-min-note" style="padding:12px;margin:10px 0 14px;border:1px solid #d49a43;border-radius:12px;background:#493515;color:#ffe2a8;line-height:1.9;font-size:13px">⚠️ تێبینی: کەمترین بڕی پارەدان و ڕاکێشان تەنها ٥٠٠٠ دیناری عێراقییە. داواکارییەکانی لەوە کەمتر قبوڵ ناکرێن.</div><form class="wallet-form" id="withdrawForm">
    <label>ژمارەی FIB ـەکەت</label><input name="fib" required inputmode="numeric" placeholder="ژمارەی FIB">
    <label>ناوی بەکارهێنەر</label><input name="username" required placeholder="ناوی بەکارهێنەر">
    <label>ئیمەیڵ</label><input name="email" required type="email" placeholder="ئیمەیڵ">
@@ -166,7 +166,7 @@ $('cashInfo').onclick=async()=>{
  }
  function showDeposit(){
   tabs(false);
-  area.innerHTML=`<div class="wallet-card"><h3>💳 پارەدان</h3><p class="small-muted">ژمارەی FIB بۆ پارەدان:</p>
+  area.innerHTML=`<div class="wallet-card"><h3>💳 پارەدان</h3><div class="wallet-min-note" style="padding:12px;margin:10px 0 14px;border:1px solid #d49a43;border-radius:12px;background:#493515;color:#ffe2a8;line-height:1.9;font-size:13px">⚠️ تێبینی: کەمترین بڕی پارەدان و ڕاکێشان تەنها ٥٠٠٠ دیناری عێراقییە. وەسڵی پارەی لەوە کەمتر قبوڵ ناکرێت.</div><p class="small-muted">ژمارەی FIB بۆ پارەدان:</p>
    <div class="copyline"><code id="fibPayNumber">7515176569</code><button type="button" id="copyFib">کۆپی</button></div>
    <form class="wallet-form" id="depositForm">
     <label>ناوی هەژمار</label><input name="accountName" required>
@@ -222,7 +222,7 @@ let W=0,H=0,d=1,playing=false,passed=0,pos=0,target=0,things=[],spawn=0,last=0,t
 const LANES=[-1,0,1];
 function resize(){const r=cv.getBoundingClientRect();d=Math.min(window.devicePixelRatio||1,2);W=Math.max(280,r.width||window.innerWidth);H=Math.max(300,r.height||window.innerHeight-100);cv.width=Math.round(W*d);cv.height=Math.round(H*d);c.setTransform(d,0,0,d,0,0);bg();player()}
 function start(){resize();playing=true;passed=0;pos=target=0;things=[];spawn=0;wave=0;passedRows=new Set();$('passedCount').textContent='0';$('withdrawArea').style.display='none';$('withdrawNote').textContent='';$('overlay').style.display='none';$('gamePanel').classList.add('game-fullscreen');document.body.classList.add('is-playing');$('difficultyLabel').innerHTML='بەردی کۆکراوە: <b id="passedCount">0</b> / '+requiredStones;resize();if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})}
-function finish(success=false){playing=false;$('ot').textContent=success?'پیرۆزە!':'یاری تەواو بوو';$('op').textContent=success?requiredStones+' بەردت کۆکردەوە.':'بەربەستێکت لێدا. دووبارە هەوڵ بدە.';$('start').textContent='دووبارە یاری بکە';$('overlay').style.display='flex';if(success)$('withdrawArea').style.display='none'}
+function finish(success=false){playing=false;$('ot').textContent=success?'پیرۆزە!':'یاری تەواو بوو';$('op').textContent=success?requiredStones+' بەردت کۆکردەوە. پیرۆزە! خەڵاتەکەت لە بەشی پارەدان و ڕاکێشان بەڕێوەببە.':'بەربەستێکت لێدا. دووبارە هەوڵ بدە.';$('start').textContent='دووبارە یاری بکە';$('overlay').style.display='flex';if(success)$('withdrawArea').style.display='block'}
 function openGame(){document.querySelectorAll('.dashitem').forEach(x=>x.classList.remove('active'));$('dashPlay').classList.add('active');$('sectionMessage').style.display='none';$('gamePanel').style.display='flex';$('gamePanel').classList.add('game-fullscreen');document.body.classList.add('is-playing');$('overlay').style.display='none';$('launchSplash').classList.add('show');if(launchTimer)clearTimeout(launchTimer);launchTimer=setTimeout(()=>{$('launchSplash').classList.remove('show');start()},2000)}
 $('play').onclick=()=>requestEntry();$('dashPlay').onclick=()=>requestEntry();
 $('entryAmount').oninput=()=>{const n=Math.max(1,Math.round(Number($('entryAmount').value)||1));$('entryRule').textContent='بۆ '+n+' دۆلار، تکایە '+stonesForAmount(n)+' بەرد تێپەڕێنە.'};
