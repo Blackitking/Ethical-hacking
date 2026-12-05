@@ -14,7 +14,7 @@
 <div id="userbar"><span id="welcome"></span><button class="alt" id="logout">چوونەدەرەوە</button></div>
 <nav class="dashboard" id="dashboard" aria-label="بەشە سەرەکییەکان"><button class="dashitem active" id="dashPlay"><span class="ico">🎮</span><span>یاری کردن</span></button><button class="dashitem" id="cashInfo"><span class="ico">💳</span><span>داخڵکردن / ڕاکێشان</span></button><button class="dashitem" id="helpInfo"><span class="ico">❔</span><span>یارمەتی</span></button></nav>
 <div id="sectionMessage" class="feature" style="display:none;margin:12px 0"><h3 id="sectionTitle"></h3><p id="sectionText"></p></div>
-<section id="gamePanel"><div class="gameTop"><b style="font-size:20px">💎 CATCH UP KURDISH</b><span id="difficultyLabel">تاقیکردنەوە • بەردی تێپەڕاندراو: <b id="passedCount">0</b> / 100</span></div><div class="gameStage"><canvas id="game"></canvas><div id="overlay"><div><h2 id="ot">ئامادەی یارییت؟</h2><p id="op">تۆپەکە بە چەپ و ڕاست بجوڵێنە، لە بەربەستەکان دووربکەوە.</p><button id="start">دەستپێبکە</button></div></div></div><div class="gameBottom"><span>لە مۆبایل پەنجە بلەڕێنە • لە کۆمپیوتەر ← →</span><button class="alt" id="exit">گەڕانەوە</button></div><div class="withdraw-area" id="withdrawArea"><h3>🎉 ١٠٠ بەردت تێپەڕاند!</h3><p>ئامانجەکەت تەواو بوو.</p><button id="withdrawBtn">کێشانەوە</button><p id="withdrawNote"></p></div></section><footer>CATCH UP KURDISH • وەشانی تاقیکردنەوە</footer>
+<section id="gamePanel"><div class="gameTop"><b style="font-size:20px">💎 CATCH UP KURDISH</b><span id="difficultyLabel">تاقیکردنەوە • بەردی تێپەڕاندراو: <b id="passedCount">0</b> / 100</span></div><div class="gameStage"><canvas id="game"></canvas><div id="overlay"><div><h2 id="ot">ئامادەی یارییت؟</h2><p id="op">تۆپەکە بە نێوان سێ لاینەکەدا بگوازەوە و لە بەربەستەکان دووربکەوە.</p><button id="start">دەستپێبکە</button></div></div></div><div class="gameBottom"><span>لە مۆبایل پەنجە بلەڕێنە • لە کۆمپیوتەر ← →</span><button class="alt" id="exit">گەڕانەوە</button></div><div class="withdraw-area" id="withdrawArea"><h3>🎉 ١٠٠ بەردت تێپەڕاند!</h3><p>ئامانجەکەت تەواو بوو.</p><button id="withdrawBtn">کێشانەوە</button><p id="withdrawNote"></p></div></section><footer>CATCH UP KURDISH • وەشانی تاقیکردنەوە</footer>
 </main>
 <div id="launchSplash"><div class="splash-title">CATCH UP</div><div class="splash-sub">KURDISH</div><div class="splash-line"></div></div>
 <div id="auth"><div class="authcard"><div style="display:flex;justify-content:space-between;gap:8px"><h2>👤 هەژماری CATCH UP KURDISH</h2><button class="alt" id="close">×</button></div><div class="tabs"><button id="tabSignup">دروستکردنی ئەکاونت</button><button class="alt" id="tabLogin">چوونەژوورەوە</button></div>
@@ -95,22 +95,70 @@ $('forgot').onclick=async()=>{
 $('cashInfo').onclick=()=>{document.querySelectorAll('.dashitem').forEach(x=>x.classList.remove('active'));$('cashInfo').classList.add('active');$('sectionMessage').style.display='block';$('sectionTitle').textContent='داخڵکردن و ڕاکێشان';$('sectionText').textContent='ئەم بەشە هێشتا بە سیستەمی پارەدانی ڕاستەقینە نەبەستراوەتەوە.';$('sectionMessage').scrollIntoView({behavior:'smooth',block:'nearest'})};
 $('helpInfo').onclick=()=>{document.querySelectorAll('.dashitem').forEach(x=>x.classList.remove('active'));$('helpInfo').classList.add('active');$('sectionMessage').style.display='block';$('sectionTitle').textContent='یارمەتی';$('sectionText').textContent='یاری دەستپێبکە، بە پەنجە یان تیرەکانی چەپ و ڕاست تۆپەکە بجوڵێنە، لە بەردەکان دووربکەوە و ١٠٠ بەرد تێپەڕێنە.';$('sectionMessage').scrollIntoView({behavior:'smooth',block:'nearest'})};
 $('withdrawBtn').onclick=()=>{$('withdrawNote').textContent='بەشی کێشانەوە هێشتا بە پارەدان/پارەدانەوەی ڕاستەقینە نەبەستراوەتەوە.'};
-const cv=$('game'),c=cv.getContext('2d');let W=0,H=0,d=1,playing=false,passed=0,pos=0,target=0,things=[],spawn=0,last=0,time=0,wave=0,lastSafe=9,passedRows=new Set();
+
+/* Three fixed lanes: -1 = left, 0 = middle, 1 = right. */
+const cv=$('game'),c=cv.getContext('2d');
+let W=0,H=0,d=1,playing=false,passed=0,pos=0,target=0,things=[],spawn=0,last=0,time=0,wave=0,passedRows=new Set();
+const LANES=[-1,0,1];
 function resize(){const r=cv.getBoundingClientRect();d=Math.min(window.devicePixelRatio||1,2);W=Math.max(280,r.width||window.innerWidth);H=Math.max(300,r.height||window.innerHeight-100);cv.width=Math.round(W*d);cv.height=Math.round(H*d);c.setTransform(d,0,0,d,0,0);bg();player()}
-function start(){resize();playing=true;passed=0;pos=target=0;things=[];spawn=0;wave=0;lastSafe=9;passedRows=new Set();$('passedCount').textContent='0';$('withdrawArea').style.display='none';$('withdrawNote').textContent='';$('overlay').style.display='none';$('gamePanel').classList.add('game-fullscreen');document.body.classList.add('is-playing');$('difficultyLabel').innerHTML=(loggedIn?'چالاکی قورس':'تاقیکردنەوەی ئاسان')+' • بەردی تێپەڕاندراو: <b id="passedCount">0</b> / 100';resize();if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})}
+function start(){resize();playing=true;passed=0;pos=target=0;things=[];spawn=0;wave=0;passedRows=new Set();$('passedCount').textContent='0';$('withdrawArea').style.display='none';$('withdrawNote').textContent='';$('overlay').style.display='none';$('gamePanel').classList.add('game-fullscreen');document.body.classList.add('is-playing');$('difficultyLabel').innerHTML=(loggedIn?'چالاکی زۆر قورس':'تاقیکردنەوەی زۆر قورس')+' • بەردی تێپەڕاندراو: <b id="passedCount">0</b> / 100';resize();if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})}
 function finish(success=false){playing=false;$('ot').textContent=success?'پیرۆزە!':'یاری تەواو بوو';$('op').textContent=success?'١٠٠ بەردت بە سەرکەوتوویی تێپەڕاند.':'بەربەستێکت لێدا. دووبارە هەوڵ بدە.';$('start').textContent='دووبارە یاری بکە';$('overlay').style.display='flex';if(success)$('withdrawArea').style.display='block'}
 function openGame(){document.querySelectorAll('.dashitem').forEach(x=>x.classList.remove('active'));$('dashPlay').classList.add('active');$('sectionMessage').style.display='none';$('gamePanel').style.display='flex';$('gamePanel').classList.add('game-fullscreen');document.body.classList.add('is-playing');$('overlay').style.display='none';$('launchSplash').classList.add('show');if(launchTimer)clearTimeout(launchTimer);launchTimer=setTimeout(()=>{$('launchSplash').classList.remove('show');start()},2000)}
 $('play').onclick=openGame;$('dashPlay').onclick=openGame;$('start').onclick=start;
 $('exit').onclick=()=>{playing=false;if(launchTimer)clearTimeout(launchTimer);$('launchSplash').classList.remove('show');$('gamePanel').classList.remove('game-fullscreen');document.body.classList.remove('is-playing');$('gamePanel').style.display='none';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
-function move(v){if(playing)target=Math.max(-1,Math.min(1,target+v*(loggedIn?.24:.4)))}
-let tx=null;cv.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});cv.addEventListener('touchmove',e=>{if(tx!==null){const n=e.touches[0].clientX;move((n-tx)/48);tx=n}},{passive:true});cv.addEventListener('touchend',()=>tx=null);addEventListener('keydown',e=>{if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)});
+
+/* Each swipe/key press moves exactly one lane, never free horizontal movement. */
+function move(direction){if(!playing)return;const step=direction<0?-1:1;target=Math.max(-1,Math.min(1,target+step))}
+let tx=null;
+cv.addEventListener('touchstart',e=>{if(e.touches.length)tx=e.touches[0].clientX},{passive:true});
+cv.addEventListener('touchmove',e=>{if(tx!==null&&e.touches.length){const n=e.touches[0].clientX,delta=n-tx;if(Math.abs(delta)>=24){move(delta>0?1:-1);tx=n}}},{passive:true});
+cv.addEventListener('touchend',()=>tx=null);
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();move(-1)}if(e.key==='ArrowRight'){e.preventDefault();move(1)}});
 function proj(z,l){return{x:W/2+l*W*.37*(.1+.9*z),y:H*.31+z*z*H*.69,s:5+z*40}}
 function poly(a,col){c.fillStyle=col;c.beginPath();c.moveTo(...a[0]);a.slice(1).forEach(p=>c.lineTo(...p));c.closePath();c.fill()}
-function bg(){if(!W||!H)return;const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#153c63');g.addColorStop(.55,'#176080');g.addColorStop(1,'#071b35');c.fillStyle=g;c.fillRect(0,0,W,H);const hy=H*.31;for(let side of [-1,1])for(let i=0;i<17;i++){const z=i/16,xx=W/2+side*(W*.12+z*W*.5),by=hy+z*z*H*.25,bw=8+z*33,bh=20+z*120;c.fillStyle=['#176c83','#1b7890','#205579','#268b92'][i%4];c.fillRect(xx-bw/2,by-bh,bw,bh);c.fillStyle='#66e7db55';for(let k=0;k<3;k++)c.fillRect(xx-bw*.3,by-bh+k*bh*.25,bw*.13,2+z*2)}poly([[W/2-W*.105,hy],[W/2+W*.105,hy],[W,H],[0,H]],'#d9f7f4');poly([[W/2-W*.085,hy],[W/2+W*.085,hy],[W*.88,H],[W*.12,H]],'#f1fffd');c.strokeStyle='#64dcd2';c.beginPath();c.moveTo(W/2-W*.105,hy);c.lineTo(0,H);c.moveTo(W/2+W*.105,hy);c.lineTo(W,H);c.stroke();for(let i=0;i<8;i++){const z=(i/8+time*.28)%1,y=hy+z*z*(H-hy),ww=1+z*5;c.fillStyle='#a4eae4';c.fillRect(W/2-ww/2,y,ww,4+z*8)}}
+function bg(){if(!W||!H)return;const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#153c63');g.addColorStop(.55,'#176080');g.addColorStop(1,'#071b35');c.fillStyle=g;c.fillRect(0,0,W,H);const hy=H*.31;for(let side of [-1,1])for(let i=0;i<17;i++){const z=i/16,xx=W/2+side*(W*.12+z*W*.5),by=hy+z*z*H*.25,bw=8+z*33,bh=20+z*120;c.fillStyle=['#176c83','#1b7890','#205579','#268b92'][i%4];c.fillRect(xx-bw/2,by-bh,bw,bh);c.fillStyle='#66e7db55';for(let k=0;k<3;k++)c.fillRect(xx-bw*.3,by-bh+k*bh*.25,bw*.13,2+z*2)}
+/* The road is visibly divided into exactly three fixed lanes. */
+poly([[W/2-W*.105,hy],[W/2+W*.105,hy],[W,H],[0,H]],'#d9f7f4');poly([[W/2-W*.085,hy],[W/2+W*.085,hy],[W*.88,H],[W*.12,H]],'#f1fffd');
+c.strokeStyle='#64dcd2';c.lineWidth=2;c.beginPath();c.moveTo(W/2-W*.105,hy);c.lineTo(0,H);c.moveTo(W/2+W*.105,hy);c.lineTo(W,H);c.moveTo(W/2,hy);c.lineTo(W/2,H);c.stroke();
+for(let i=0;i<8;i++){const z=(i/8+time*.28)%1,y=hy+z*z*(H-hy),ww=1+z*5;c.fillStyle='#a4eae4';c.fillRect(W/2-ww/2,y,ww,4+z*8)}}
 function drawThing(o){const p=proj(o.z,o.lane),s=p.s;c.save();c.translate(p.x,p.y);c.shadowColor='#0008';c.shadowBlur=12;poly([[-s*.55,-s],[s*.45,-s],[s*.45,0],[-s*.55,0]],'#ff795b');poly([[-s*.55,-s],[-s*.2,-s*1.3],[s*.8,-s*1.3],[s*.45,-s]],'#ffb16b');poly([[s*.45,-s],[s*.8,-s*1.3],[s*.8,-s*.3],[s*.45,0]],'#d64d60');c.restore()}
-function player(){if(!W||!H)return;const px=W/2+pos*W*.32,py=H*.78,r=Math.min(W,H)*.055;c.fillStyle='#00172b88';c.beginPath();c.ellipse(px,py+r*.9,r*1.4,r*.35,0,0,7);c.fill();const g=c.createRadialGradient(px-r*.4,py-r*.5,2,px,py,r);g.addColorStop(0,'#fff');g.addColorStop(.2,'#9df8ed');g.addColorStop(.65,'#28b8c2');g.addColorStop(1,'#07517a');c.shadowColor='#44f5e0';c.shadowBlur=22;c.fillStyle=g;c.beginPath();c.arc(px,py,r,0,7);c.fill();c.shadowBlur=0}
-function frame(t){requestAnimationFrame(frame);const dt=Math.min(.04,(t-last)/1000||0);last=t;time+=dt;if(!W||!H)resize();if(playing){pos+=(target-pos)*Math.min(1,dt*8);spawn+=dt;const levelBoost=loggedIn ? Math.min(passed,35)*.0008 : 0;const spawnEvery=loggedIn ? Math.max(.34,.48-levelBoost*.02) : .88,speed=loggedIn ? .56+levelBoost : .40;if(spawn>spawnEvery){spawn=0;if(loggedIn){wave++;let safe=Math.floor(Math.random()*3)-1;if(safe===lastSafe){const choices=[-1,0,1].filter(v=>v!==lastSafe);safe=choices[Math.floor(Math.random()*choices.length)]}lastSafe=safe;for(const lane of [-1,0,1]){if(lane!==safe)things.push({z:.02,oldZ:.02,lane,counted:false,rowId:wave})}if(wave%2===0){let nextSafe=Math.floor(Math.random()*3)-1;if(nextSafe===safe)nextSafe=safe===0?1:0;for(const lane of [-1,0,1]){if(lane!==nextSafe)things.push({z:.34,oldZ:.34,lane,counted:false,rowId:wave+.5})}}if(wave%5===0){const thirdSafe=[-1,0,1].filter(v=>v!==safe)[Math.floor(Math.random()*2)];for(const lane of [-1,0,1]){if(lane!==thirdSafe)things.push({z:.62,oldZ:.62,lane,counted:false,rowId:wave+.75})}}}else{const lane=Math.floor(Math.random()*3)-1;things.push({z:.02,oldZ:.02,lane,counted:false,rowId:wave++})}}for(const o of things){o.oldZ=o.z;o.z+=dt*speed;if(!o.counted&&o.oldZ<.92&&o.z>=.92){o.counted=true;if(Math.abs(o.lane-pos)<(loggedIn ? .115 : .29)){finish(false);break}else if(!passedRows.has(o.rowId)){passedRows.add(o.rowId);passed++;const pc=$('passedCount');if(pc)pc.textContent=String(passed);if(passed>=100){finish(true);break}}}}things=things.filter(o=>o.z<1.08)}bg();things.slice().sort((a,b)=>a.z-b.z).forEach(drawThing);player()}
-requestAnimationFrame(frame);addEventListener('resize',()=>{if($('gamePanel').style.display!=='none')requestAnimationFrame(resize)});
+function player(){if(!W||!H)return;const lane=Math.round(pos),px=W/2+lane*W*.37,py=H*.78,r=Math.min(W,H)*.055;c.fillStyle='#00172b88';c.beginPath();c.ellipse(px,py+r*.9,r*1.4,r*.35,0,0,7);c.fill();const g=c.createRadialGradient(px-r*.4,py-r*.5,2,px,py,r);g.addColorStop(0,'#fff');g.addColorStop(.2,'#9df8ed');g.addColorStop(.65,'#28b8c2');g.addColorStop(1,'#07517a');c.shadowColor='#44f5e0';c.shadowBlur=22;c.fillStyle=g;c.beginPath();c.arc(px,py,r,0,7);c.fill();c.shadowBlur=0}
+function frame(t){
+ requestAnimationFrame(frame);
+ const dt=Math.min(.04,(t-last)/1000||0);last=t;time+=dt;
+ if(!W||!H)resize();
+ if(playing){
+  pos+=(target-pos)*Math.min(1,dt*15);
+  spawn+=dt;
+  /* Tight, accelerating rows: every row has two obstacles and one random safe lane. */
+  const spawnEvery=Math.max(.155,.255-wave*.00115);
+  const speed=Math.min(1.38,.88+wave*.0045);
+  if(spawn>=spawnEvery){
+   spawn-=spawnEvery;
+   wave++;
+   const safeLane=LANES[Math.floor(Math.random()*LANES.length)];
+   for(const lane of LANES){
+    if(lane!==safeLane)things.push({z:.015,lane,counted:false,rowId:wave});
+   }
+  }
+  for(const o of things){
+   const oldZ=o.z;o.z+=dt*speed;
+   if(!o.counted&&oldZ<.90&&o.z>=.90){
+    o.counted=true;
+    if(Math.round(pos)===o.lane){finish(false);break}
+    if(!passedRows.has(o.rowId)){
+     passedRows.add(o.rowId);passed++;
+     const pc=$('passedCount');if(pc)pc.textContent=String(passed);
+     if(passed>=100){finish(true);break}
+    }
+   }
+  }
+  things=things.filter(o=>o.z<1.08);
+ }
+ bg();things.slice().sort((a,b)=>a.z-b.z).forEach(drawThing);player();
+}
+requestAnimationFrame(frame);
+addEventListener('resize',()=>{if($('gamePanel').style.display!=='none')requestAnimationFrame(resize)});
 })();
 </script>
 </body></html>
